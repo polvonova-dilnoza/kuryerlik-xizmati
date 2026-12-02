@@ -11,6 +11,9 @@ from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
+MIN_WEIGHT_KG = 0.1
+MAX_WEIGHT_KG = 30
+
 STATUS = {
     "new": "Yangi",
     "assigned": "Biriktirilgan",
@@ -34,7 +37,7 @@ class RuleError(ValueError):
 
 def valid_weight(value):
     """Jo‘natma og‘irligi kilogrammda, 0.1 va 30 chegaralari bilan."""
-    return type(value) in (int, float) and 0.1 <= value < 30
+    return type(value) in (int, float) and MIN_WEIGHT_KG <= value <= MAX_WEIGHT_KG
 
 
 def required_text(value, label, limit=120):
