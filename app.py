@@ -34,7 +34,7 @@ class RuleError(ValueError):
 
 def valid_weight(value):
     """Jo‘natma og‘irligi kilogrammda, 0.1 va 30 chegaralari bilan."""
-    return type(value) in (int, float) and 0.1 <= value <= 30
+    return type(value) in (int, float) and 0.1 <= value < 30
 
 
 def required_text(value, label, limit=120):
