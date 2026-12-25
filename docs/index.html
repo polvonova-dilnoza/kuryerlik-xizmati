@@ -6,103 +6,245 @@
   <title>Kuryerlik xizmatini boshqarish tizimi</title>
   <style>
     :root {
-      color-scheme: light;
-      font: 16px/1.45 system-ui, "Segoe UI", sans-serif;
-      --ink: #152938; --muted: #4e6473; --line: #dce5e8;
-      --canvas: #f3f6f5; --accent: #10624f; --blue: #113746;
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      --ink: #16243a;
+      --muted: #586a82;
+      --line: #e1e7f0;
+      --accent: #2758cf;
+      --navy: #14233d;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #f4f7fb;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+    }
     button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4a9e92; outline-offset: 3px; }
-    aside { display: flex; flex-direction: column; padding: 32px 20px 24px; color: #fff; background: #112c38; }
-    .brand { font-size: 25px; font-weight: 750; letter-spacing: -.025em; line-height: 1.15; padding: 0 12px 28px; }
-    .brand span { display: block; color: #a5cebd; font-size: 16px; }
-    nav { display: grid; gap: 6px; }
-    nav button { border: 1px solid transparent; border-radius: 8px; padding: 11px 12px; text-align: left; background: transparent; color: #c7dce2; }
-    nav button:hover { background: #1b4150; }
-    nav button[aria-pressed="true"] { color: #fff; background: #235164; border-color: #376375; font-weight: 650; }
-    aside p { margin: auto 0 0; padding: 26px 12px 0; font-size: 14px; color: #c5dce3; }
-    main { min-width: 0; width: 100%; max-width: 1550px; padding: 32px clamp(16px, 3vw, 42px); }
-    header, .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    button { cursor: pointer; transition: background .15s, border-color .15s; }
+    :focus-visible { outline: 3px solid #5e93ff; outline-offset: 3px; }
     h1, h2, p, dl, dd { margin: 0; }
-    h1 { font-size: clamp(24px, 3.1vw, 36px); line-height: 1.16; letter-spacing: -.034em; }
-    h2 { font-size: 22px; letter-spacing: -.025em; }
-    .primary, .quiet { min-height: 38px; border-radius: 7px; font-weight: 650; white-space: nowrap; }
-    .primary { color: white; background: var(--accent); border: 1px solid var(--accent); padding: 9px 14px; }
-    .primary:hover { background: #084838; }
-    .quiet { color: #1a4654; background: white; border: 1px solid #c2d4da; padding: 6px 10px; }
-    .quiet:hover { background: #edf5f4; }
-    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 25px 0; }
-    .metrics > div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 15px 17px; }
-    dt, th, label { font-size: 14px; color: #3b5664; font-weight: 650; }
-    dd { margin-top: 5px; font-size: 32px; line-height: 1.1; font-weight: 730; color: var(--blue); }
-    .panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
-    .panel-header { padding: 18px 19px; }
+    aside {
+      display: flex;
+      flex-direction: column;
+      padding: 32px 16px 24px;
+      background: var(--navy);
+      color: white;
+    }
+    .brand, nav button, aside p { display: flex; align-items: center; gap: 12px; }
+    .brand { margin: 0 10px 36px; font-size: 19px; font-weight: 700; line-height: 1.2; }
+    .brand span { display: block; color: #becce3; font-size: 14px; font-weight: 500; }
+    .brand::before, aside p::before {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      height: 40px;
+      content: "K";
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: 750;
+      background: #3e74f5;
+    }
+    nav { display: grid; gap: 6px; }
+    nav button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-weight: 550;
+      background: transparent;
+      color: #c4d0e4;
+    }
+    nav button:hover { background: #203452; }
+    nav button[aria-pressed="true"] { color: white; background: #3163db; }
+    aside p { margin-top: auto; padding: 22px 6px 0; border-top: 1px solid #ffffff24; font-size: 14px; font-weight: 600; }
+    aside p::before { content: "PD"; border-radius: 50%; background: #2a4262; font-size: 14px; }
+    aside p small { color: #b1c1d9; font-size: 13px; }
+
+    .icon { position: relative; display: inline-block; flex: 0 0 18px; width: 18px; height: 18px; }
+    .icon::before, .icon::after { content: ""; position: absolute; }
+    .list { border: 2px solid currentColor; border-radius: 4px; }
+    .list::before { inset: 3px 3px auto; height: 2px; background: currentColor; box-shadow: 0 5px currentColor; }
+    .route::before { inset: 8px 1px auto 1px; height: 2px; background: currentColor; }
+    .route::after { width: 9px; height: 9px; right: 2px; top: 3px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+    .person::before { top: 0; left: 4px; width: 6px; height: 6px; border: 2px solid currentColor; border-radius: 50%; }
+    .person::after { bottom: 0; left: 1px; width: 12px; height: 5px; border: 2px solid currentColor; border-radius: 8px 8px 3px 3px; }
+    .check::before { width: 11px; height: 6px; top: 3px; left: 2px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+    main { width: 100%; max-width: 1550px; min-width: 0; padding: 34px clamp(20px, 3vw, 44px); }
+    header, .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { font-size: clamp(24px, 2.25vw, 32px); line-height: 1.22; letter-spacing: -.035em; }
+    h2 { font-size: 21px; line-height: 1.35; letter-spacing: -.025em; }
+    .primary, .quiet { border-radius: 9px; font-weight: 600; white-space: nowrap; }
+    .primary { min-height: 44px; color: white; background: var(--accent); border: none; padding: 10px 17px; box-shadow: 0 3px 6px #2758cf1a; }
+    .primary:hover { background: #1946ae; }
+    #create { display: flex; align-items: center; justify-content: center; gap: 9px; }
+    #create::before { content: "+"; font-size: 22px; font-weight: 400; line-height: 1; }
+    .quiet { min-height: 35px; color: #29456b; background: white; border: 1px solid #d5deeb; padding: 6px 11px; }
+    .quiet:hover { background: #edf3ff; border-color: #b5c7eb; color: #1e4ebc; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 28px 0 24px; }
+    .metrics > div, .panel { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 3px 12px #1c376307; }
+    .metrics > div {
+      padding: 19px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .metrics dt { grid-column: 1 / -1; grid-row: 2; color: var(--muted); font-size: 14px; font-weight: 550; }
+    .metrics dd { grid-column: 1; grid-row: 1; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.04em; }
+    .metrics .symbol { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #285bcb; background: #eaf1ff; }
+    .metrics .transit { color: #a65900; background: #fff3dc; }
+    .metrics .delivered { color: #087552; background: #ddf7ec; }
+    .metrics .courier { color: #7047b6; background: #f1ebff; }
+    .panel { overflow: hidden; }
+    .panel-header { padding: 20px 22px; }
     .panel-header p, .footnote { color: var(--muted); font-size: 14px; }
-    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-    label { display: grid; gap: 4px; }
-    input, select { width: 100%; min-height: 40px; border: 1px solid #b8cbd2; border-radius: 7px; background: #fff; color: var(--ink); padding: 7px 9px; font-weight: 400; font-size: 16px; }
-    #search { width: min(300px, 73vw); }
+    .panel-header p { margin-top: 2px; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    label { display: grid; gap: 6px; font-size: 14px; color: #3c4f68; font-weight: 600; }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      border: 1px solid #d5deeb;
+      border-radius: 9px;
+      color: var(--ink);
+      padding: 8px 11px;
+      background: white;
+      font-weight: 400;
+      font-size: 15px;
+    }
+    input::placeholder { color: #687a93; }
+    input:focus, select:focus { border-color: var(--accent); outline: 3px solid #2758cf1c; outline-offset: 0; }
+    .search-field { position: relative; }
+    .search-field::before, .search-field::after { content: ""; position: absolute; pointer-events: none; }
+    .search-field::before { width: 10px; height: 10px; bottom: 16px; left: 14px; border: 2px solid #75869e; border-radius: 50%; }
+    .search-field::after { width: 7px; height: 2px; bottom: 13px; left: 24px; transform: rotate(45deg); background: #75869e; }
+    #search { width: min(300px, 70vw); padding-left: 38px; }
+    #filter { width: 178px; }
     .table-wrap { overflow: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 13px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
-    th { background: #edf3f3; }
+    th, td { padding: 16px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+    th { background: #f7f9fc; color: #50647e; font-size: 13px; font-weight: 600; white-space: nowrap; padding-block: 12px; }
     td { min-width: 96px; overflow-wrap: anywhere; }
-    small { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; }
-    td button { margin: 2px; font-size: 14px; }
-    code { font: 650 14px/1.35 ui-monospace, Consolas, monospace; white-space: nowrap; color: #254c5d; }
-    .badge { display: inline-block; border-radius: 5px; padding: 3px 7px; white-space: nowrap; font-size: 14px; font-weight: 650; color: #405961; background: #eaf0f1; }
-    .in_transit { color: #745100; background: #fff1ca; }
-    .assigned { color: #134d73; background: #e4f1fd; }
-    .delivered, .active { color: #105943; background: #def2e8; }
-    .failed, .cancelled { color: #8d352a; background: #f9e8e5; }
-    .empty, .footnote { padding: 14px 19px; }
-    #notice, #error { padding: 10px 12px; border-radius: 7px; margin-bottom: 14px; color: #0c523d; background: #e2f3eb; }
-    #notice.error, #error { color: #832e23; background: #fbece9; }
-    dialog { color: var(--ink); width: min(540px,calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 1px solid var(--line); border-radius: 12px; padding: 21px; box-shadow: 0 18px 60px #112c3840; overflow-wrap: anywhere; }
-    dialog::backdrop { background: #112c3880; }
-    #fields { display: grid; gap: 12px; margin-top: 14px; }
-    #save { margin: 16px 0 0 auto; display: block; }
+    td:first-child, th:first-child { padding-left: 22px; }
+    td:last-child, th:last-child { padding-right: 22px; text-align: right; }
+    td:first-child { font-weight: 600; }
+    tbody tr:hover { background: #f9fbff; }
+    small { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; font-weight: 400; }
+    td button { margin: 2px 0 2px 5px; font-size: 13px; }
+    code { font: 650 14px/1.35 "Segoe UI", system-ui, sans-serif; white-space: nowrap; color: #244caa; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 20px;
+      padding: 5px 11px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: #50617a;
+      background: #edf1f7;
+    }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .in_transit { color: #905100; background: #fff2d9; }
+    .assigned { color: #2454bf; background: #e9f1ff; }
+    .delivered, .active { color: #087355; background: #e0f6ee; }
+    .failed, .cancelled { color: #a23636; background: #fceaea; }
+    .empty, .footnote { padding: 18px 22px; }
+    .empty { text-align: center; color: var(--muted); }
+    .footnote { padding-inline: 2px; font-size: 13px; }
+    #notice, #error { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; color: #0b6347; background: #e0f6ee; }
+    #notice.error, #error { color: #933535; background: #fceaea; }
+    dialog {
+      color: var(--ink);
+      width: min(510px, calc(100vw - 28px));
+      max-height: calc(100dvh - 28px);
+      border: none;
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 20px 70px #12254335;
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop { background: #0d1b34a6; }
+    dialog header { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    #fields { display: grid; gap: 14px; margin-top: 18px; }
+    #save { margin: 22px 0 0 auto; display: block; min-width: 120px; }
     #error { margin: 14px 0 0; }
     ol { padding-left: 20px; margin: 0; }
     li { margin: 6px 0; }
-    @media (max-width: 970px) {
-      body { grid-template-columns: 170px minmax(0,1fr); }
-      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    @media (max-width: 1170px) {
+      body { grid-template-columns: 198px minmax(0, 1fr); }
+      aside { padding-inline: 10px; }
+      .metrics { gap: 12px; }
+      .metrics > div { padding: 16px; }
+      th, td { padding-inline: 10px; }
+      td:last-child button { display: block; margin-left: auto; }
     }
-    @media (max-width: 680px) {
+    @media (max-width: 980px) {
       body { display: block; }
-      aside { padding: 12px 14px; }
-      .brand { padding: 2px 4px 10px; font-size: 20px; }
-      .brand span { display: inline; font-size: 15px; }
-      nav { display: flex; flex-wrap: wrap; gap: 4px; }
-      nav button { padding: 7px 9px; font-size: 14px; }
+      aside { padding: 15px 22px; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
+      .brand { margin: 0; }
+      nav { display: flex; }
+      nav button { padding: 10px 13px; }
       aside p { display: none; }
-      main { padding: 20px 13px; }
-      .panel-header { padding: 14px; }
-      .metrics { gap: 8px; margin: 18px 0; }
-      .metrics > div { padding: 12px; }
-      .filters, .filters label, #search { width: 100%; }
-      table, tbody, tr, td { display: block; }
+      main { padding-top: 24px; }
+    }
+    @media (max-width: 760px) {
+      aside { flex-direction: column; align-items: stretch; padding: 14px; }
+      .brand span { display: inline; color: white; font-size: inherit; font-weight: inherit; }
+      .brand::before { flex-basis: 33px; height: 33px; border-radius: 9px; font-size: 20px; }
+      nav { gap: 4px; }
+      nav button { flex: 1; justify-content: center; padding: 10px 4px; font-size: 14px; gap: 7px; }
+      main { padding: 20px 14px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+      .metrics > div { padding: 13px; gap: 6px; }
+      .metrics dt { font-size: 13px; }
+      .metrics dd { font-size: 27px; }
+      .metrics .symbol { width: 34px; height: 34px; border-radius: 10px; }
+      .panel-header { padding: 16px; gap: 12px; }
+      .filters { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
+      #search, #filter { width: 100%; }
+      input, select { font-size: 16px; }
+      table, tbody, tr { display: block; }
       thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      tr { padding: 10px 14px; border-top: 1px solid var(--line); }
-      td { padding: 4px 0; border: none; }
-      td:last-child { padding-top: 10px; }
+      tr { padding: 14px 16px; border-top: 1px solid var(--line); }
+      td, td:first-child, td:last-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        border: 0;
+        text-align: right;
+      }
+      td:not(:last-child)::before { content: attr(data-label); color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; }
+      td:first-child { padding-top: 0; }
+      td:last-child { padding: 10px 0 0; gap: 8px; }
+      td:last-child button { flex: 1; margin: 0; min-height: 40px; }
+      dialog { padding: 20px; }
+      #save { width: 100%; }
+    }
+    @media (max-width: 540px) {
+      h1 { font-size: 23px; }
+      #create { width: 100%; }
+      .filters { grid-template-columns: 1fr; }
+      nav .icon { display: none; }
     }
   </style>
 </head>
 <body>
   <aside>
-    <div class="brand">Kuryerlik <span>xizmati</span></div>
+    <div class="brand"><div>Kuryerlik <span>xizmati</span></div></div>
     <nav aria-label="Asosiy menyu">
-      <button data-view="orders" aria-pressed="true">Buyurtmalar</button>
-      <button data-view="shipments" aria-pressed="false">Jo‘natmalar</button>
-      <button data-view="couriers" aria-pressed="false">Kuryerlar</button>
+      <button data-view="orders" aria-pressed="true"><span class="icon list" aria-hidden="true"></span>Buyurtmalar</button>
+      <button data-view="shipments" aria-pressed="false"><span class="icon route" aria-hidden="true"></span>Jo‘natmalar</button>
+      <button data-view="couriers" aria-pressed="false"><span class="icon person" aria-hidden="true"></span>Kuryerlar</button>
     </nav>
-    <p>Polvonova Dilnoza<br>233-guruh · 12-mavzu</p>
+    <p><span>Polvonova Dilnoza<small>233-guruh · 12-mavzu</small></span></p>
   </aside>
   <main>
     <header>
@@ -110,17 +252,21 @@
       <button class="primary" id="create">Buyurtma qo‘shish</button>
     </header>
     <dl class="metrics" aria-label="Jami ko‘rsatkichlar">
-      <div><dt>Buyurtmalar</dt><dd id="order-count"></dd></div>
-      <div><dt>Yo‘ldagi jo‘natmalar</dt><dd id="transit-count"></dd></div>
-      <div><dt>Yetkazilgan jo‘natmalar</dt><dd id="delivered-count"></dd></div>
-      <div><dt>Faol kuryerlar</dt><dd id="courier-count"></dd></div>
+      <div><dt>Buyurtmalar</dt><dd id="order-count"></dd>
+        <span class="symbol order" aria-hidden="true"><span class="icon list"></span></span></div>
+      <div><dt>Yo‘ldagi jo‘natmalar</dt><dd id="transit-count"></dd>
+        <span class="symbol transit" aria-hidden="true"><span class="icon route"></span></span></div>
+      <div><dt>Yetkazilgan jo‘natmalar</dt><dd id="delivered-count"></dd>
+        <span class="symbol delivered" aria-hidden="true"><span class="icon check"></span></span></div>
+      <div><dt>Faol kuryerlar</dt><dd id="courier-count"></dd>
+        <span class="symbol courier" aria-hidden="true"><span class="icon person"></span></span></div>
     </dl>
     <p id="notice" role="status" hidden></p>
     <section class="panel" aria-labelledby="view-title">
       <div class="panel-header">
         <div><h2 id="view-title">Buyurtmalar</h2><p id="result-count"></p></div>
         <div class="filters">
-          <label>Qidiruv<input type="search" id="search"></label>
+          <label class="search-field">Qidiruv<input type="search" id="search"></label>
           <label>Holat<select id="filter"></select></label>
         </div>
       </div>
@@ -224,8 +370,10 @@
     }
     function displayRow(values, status, actions) {
       const row = element("tr");
+      const columns = views[view][3];
       for (const cell of [...values, element("span", labels[status], "badge " + status), actions]) {
         const td = element("td");
+        td.dataset.label = columns[row.cells.length];
         td.append(...(Array.isArray(cell) ? cell : [cell]));
         row.append(td);
       }
