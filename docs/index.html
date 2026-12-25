@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuryerlik xizmatini boshqarish tizimi</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 system-ui, "Segoe UI", sans-serif;
+      --ink: #152938; --muted: #4e6473; --line: #dce5e8;
+      --canvas: #f3f6f5; --accent: #10624f; --blue: #113746;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4a9e92; outline-offset: 3px; }
+    aside { display: flex; flex-direction: column; padding: 32px 20px 24px; color: #fff; background: #112c38; }
+    .brand { font-size: 25px; font-weight: 750; letter-spacing: -.025em; line-height: 1.15; padding: 0 12px 28px; }
+    .brand span { display: block; color: #a5cebd; font-size: 16px; }
+    nav { display: grid; gap: 6px; }
+    nav button { border: 1px solid transparent; border-radius: 8px; padding: 11px 12px; text-align: left; background: transparent; color: #c7dce2; }
+    nav button:hover { background: #1b4150; }
+    nav button[aria-pressed="true"] { color: #fff; background: #235164; border-color: #376375; font-weight: 650; }
+    aside p { margin: auto 0 0; padding: 26px 12px 0; font-size: 14px; color: #c5dce3; }
+    main { min-width: 0; width: 100%; max-width: 1550px; padding: 32px clamp(16px, 3vw, 42px); }
+    header, .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(24px, 3.1vw, 36px); line-height: 1.16; letter-spacing: -.034em; }
+    h2 { font-size: 22px; letter-spacing: -.025em; }
+    .primary, .quiet { min-height: 38px; border-radius: 7px; font-weight: 650; white-space: nowrap; }
+    .primary { color: white; background: var(--accent); border: 1px solid var(--accent); padding: 9px 14px; }
+    .primary:hover { background: #084838; }
+    .quiet { color: #1a4654; background: white; border: 1px solid #c2d4da; padding: 6px 10px; }
+    .quiet:hover { background: #edf5f4; }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 25px 0; }
+    .metrics > div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 15px 17px; }
+    dt, th, label { font-size: 14px; color: #3b5664; font-weight: 650; }
+    dd { margin-top: 5px; font-size: 32px; line-height: 1.1; font-weight: 730; color: var(--blue); }
+    .panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+    .panel-header { padding: 18px 19px; }
+    .panel-header p, .footnote { color: var(--muted); font-size: 14px; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    label { display: grid; gap: 4px; }
+    input, select { width: 100%; min-height: 40px; border: 1px solid #b8cbd2; border-radius: 7px; background: #fff; color: var(--ink); padding: 7px 9px; font-weight: 400; font-size: 16px; }
+    #search { width: min(300px, 73vw); }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+    th { background: #edf3f3; }
+    td { min-width: 96px; overflow-wrap: anywhere; }
+    small { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; }
+    td button { margin: 2px; font-size: 14px; }
+    code { font: 650 14px/1.35 ui-monospace, Consolas, monospace; white-space: nowrap; color: #254c5d; }
+    .badge { display: inline-block; border-radius: 5px; padding: 3px 7px; white-space: nowrap; font-size: 14px; font-weight: 650; color: #405961; background: #eaf0f1; }
+    .in_transit { color: #745100; background: #fff1ca; }
+    .assigned { color: #134d73; background: #e4f1fd; }
+    .delivered, .active { color: #105943; background: #def2e8; }
+    .failed, .cancelled { color: #8d352a; background: #f9e8e5; }
+    .empty, .footnote { padding: 14px 19px; }
+    #notice, #error { padding: 10px 12px; border-radius: 7px; margin-bottom: 14px; color: #0c523d; background: #e2f3eb; }
+    #notice.error, #error { color: #832e23; background: #fbece9; }
+    dialog { color: var(--ink); width: min(540px,calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 1px solid var(--line); border-radius: 12px; padding: 21px; box-shadow: 0 18px 60px #112c3840; overflow-wrap: anywhere; }
+    dialog::backdrop { background: #112c3880; }
+    #fields { display: grid; gap: 12px; margin-top: 14px; }
+    #save { margin: 16px 0 0 auto; display: block; }
+    #error { margin: 14px 0 0; }
+    ol { padding-left: 20px; margin: 0; }
+    li { margin: 6px 0; }
+    @media (max-width: 970px) {
+      body { grid-template-columns: 170px minmax(0,1fr); }
+      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 680px) {
+      body { display: block; }
+      aside { padding: 12px 14px; }
+      .brand { padding: 2px 4px 10px; font-size: 20px; }
+      .brand span { display: inline; font-size: 15px; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px; }
+      nav button { padding: 7px 9px; font-size: 14px; }
+      aside p { display: none; }
+      main { padding: 20px 13px; }
+      .panel-header { padding: 14px; }
+      .metrics { gap: 8px; margin: 18px 0; }
+      .metrics > div { padding: 12px; }
+      .filters, .filters label, #search { width: 100%; }
+      table, tbody, tr, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tr { padding: 10px 14px; border-top: 1px solid var(--line); }
+      td { padding: 4px 0; border: none; }
+      td:last-child { padding-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">Kuryerlik <span>xizmati</span></div>
+    <nav aria-label="Asosiy menyu">
+      <button data-view="orders" aria-pressed="true">Buyurtmalar</button>
+      <button data-view="shipments" aria-pressed="false">Jo‘natmalar</button>
+      <button data-view="couriers" aria-pressed="false">Kuryerlar</button>
+    </nav>
+    <p>Polvonova Dilnoza<br>233-guruh · 12-mavzu</p>
+  </aside>
+  <main>
+    <header>
+      <h1>Kuryerlik xizmatini boshqarish tizimi</h1>
+      <button class="primary" id="create">Buyurtma qo‘shish</button>
+    </header>
+    <dl class="metrics" aria-label="Jami ko‘rsatkichlar">
+      <div><dt>Buyurtmalar</dt><dd id="order-count"></dd></div>
+      <div><dt>Yo‘ldagi jo‘natmalar</dt><dd id="transit-count"></dd></div>
+      <div><dt>Yetkazilgan jo‘natmalar</dt><dd id="delivered-count"></dd></div>
+      <div><dt>Faol kuryerlar</dt><dd id="courier-count"></dd></div>
+    </dl>
+    <p id="notice" role="status" hidden></p>
+    <section class="panel" aria-labelledby="view-title">
+      <div class="panel-header">
+        <div><h2 id="view-title">Buyurtmalar</h2><p id="result-count"></p></div>
+        <div class="filters">
+          <label>Qidiruv<input type="search" id="search"></label>
+          <label>Holat<select id="filter"></select></label>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead></thead><tbody></tbody></table></div>
+      <p class="empty" id="empty" hidden>Qidiruv bo‘yicha yozuv topilmadi.</p>
+    </section>
+    <p class="footnote">Laboratoriya demosi. Sinov ma’lumotlari shu brauzerda saqlanadi.</p>
+    <noscript>Ilovani ishlatish uchun JavaScript’ni yoqing.</noscript>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <header><h2 id="editor-title"></h2><button class="quiet" type="button" id="close">Yopish</button></header>
+      <div id="fields"></div>
+      <p id="error" role="alert" hidden></p>
+      <button id="save" class="primary">Saqlash</button>
+    </form>
+  </dialog>
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const editor = byId("editor");
+    const fields = byId("fields");
+    const search = byId("search");
+    const filter = byId("filter");
+    const storageKey = "kuryerlik-xizmati.polvonova-dilnoza.v1";
+    const labels = {
+      new: "Yangi", assigned: "Biriktirilgan", in_transit: "Yo‘lda", delivered: "Yetkazildi",
+      failed: "Yetkazilmadi", cancelled: "Bekor qilindi", active: "Faol", inactive: "Nofaol"
+    };
+    const transitions = {
+      assigned: ["in_transit", "cancelled"], in_transit: ["delivered", "failed"],
+      delivered: [], failed: [], cancelled: []
+    };
+    const views = {
+      orders: ["Buyurtmalar", "Buyurtma qo‘shish", "Kod, qabul qiluvchi yoki manzil",
+               ["Buyurtma", "Jo‘natma", "Yetkazish manzili", "Holat", "Amallar"]],
+      shipments: ["Jo‘natmalar", "Jo‘natma yaratish", "Jo‘natma kodi, manzil yoki kuryer",
+                  ["Jo‘natma kodi", "Buyurtma", "Kuryer", "Holat", "Amallar"]],
+      couriers: ["Kuryerlar", "Kuryer qo‘shish", "Ism yoki xizmat hududi",
+                 ["Kuryer", "Hudud", "Holat", "Amallar"]]
+    };
+    const dateTime = new Intl.DateTimeFormat("uz-Latn-UZ", {dateStyle: "short", timeStyle: "short"});
+    const code = (prefix, id) => prefix + "-" + String(id).padStart(4, "0");
+    function seed() {
+      const couriers = [
+        ["Aziza Karimova", "Markaz"], ["Jasur Akramov", "Shimoliy hudud"],
+        ["Madina Yo‘ldosheva", "Janubiy hudud"], ["Sardor Salimov", "G‘arbiy hudud"]
+      ].map(([name, area], i) => ({id: i + 1, name, area, active: i !== 3}));
+      const orders = [
+        ["Nilufar Rahimova", "Hujjatlar", 0.3, "Yangiobod ko‘chasi, 24"],
+        ["Anvar Saidov", "Kichik quti", 2.1, "Bog‘bonlar ko‘chasi, 15"],
+        ["Diyora Islomova", "Kitoblar", 1.5, "Mustaqillik yo‘li, 8"],
+        ["Umid Otabekov", "Uy anjomlari", 4.2, "Navbahor ko‘chasi, 49"],
+        ["Lola Sobirova", "Sovg‘a qutisi", 0.8, "Quyoshli ko‘cha, 32"]
+      ].map(([customer, parcel, weight, dropoff], i) => ({
+        id: i + 1, customer, parcel, weight, pickup: "Namunaviy ombor, " + (i < 3 ? 1 : 2), dropoff
+      }));
+      const shipments = ["delivered", "in_transit", "assigned"].map((status, i) => ({
+        id: i + 1, order: i + 1, courier: i + 1, status,
+        events: ["assigned", "in_transit", "delivered"].slice(0, 3 - i).map((step, n) => ({
+          status: step, at: Date.now() - (3 - n) * 3600000, note: "Namuna yozuvi"
+        }))
+      }));
+      return {orders, couriers, shipments};
+    }
+    function load() {
+      const saved = localStorage.getItem(storageKey);
+      return saved ? JSON.parse(saved) : seed();
+    }
+    let state, view = "orders", submit;
+    function announce(message, error = false) {
+      const notice = byId("notice");
+      notice.textContent = message;
+      notice.hidden = !message;
+      notice.classList.toggle("error", error);
+    }
+    function change(action) {
+      const data = load();
+      const message = action(data);
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      state = data;
+      render();
+      announce(message);
+    }
+    function element(tag, text, className) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+    function button(label, handler) {
+      const el = element("button", label, "quiet");
+      el.type = "button";
+      el.onclick = handler;
+      return el;
+    }
+    function detail(title, subtitle, isCode = false) {
+      const el = element("div");
+      el.append(element(isCode ? "code" : "span", title), element("small", subtitle));
+      return el;
+    }
+    function displayRow(values, status, actions) {
+      const row = element("tr");
+      for (const cell of [...values, element("span", labels[status], "badge " + status), actions]) {
+        const td = element("td");
+        td.append(...(Array.isArray(cell) ? cell : [cell]));
+        row.append(td);
+      }
+      return row;
+    }
+    function show(title, inputs, handler, info) {
+      byId("editor-title").textContent = title;
+      byId("error").hidden = true;
+      byId("save").hidden = !handler;
+      fields.replaceChildren();
+      submit = handler;
+      if (info) fields.append(info);
+      for (const spec of inputs) {
+        const label = element("label", spec.label);
+        const input = element(spec.options ? "select" : "input");
+        input.name = spec.name;
+        input.id = "field-" + spec.name;
+        input.required = true;
+        if (spec.options) {
+          for (const [key, name] of spec.options) input.add(new Option(name, key));
+        } else if (spec.name === "weight") {
+          Object.assign(input, {type: "number", min: "0.1", max: "30", step: "any"});
+        } else input.maxLength = spec.limit || 80;
+        if (spec.value != null) input.value = spec.value;
+        label.append(input);
+        fields.append(label);
+      }
+      editor.showModal();
+    }
+    function addresses(order = {}) {
+      return [
+        {name: "pickup", label: "Olib ketish manzili", value: order.pickup, limit: 120},
+        {name: "dropoff", label: "Yetkazish manzili", value: order.dropoff, limit: 120}
+      ];
+    }
+    function createOrder() {
+      show("Yangi buyurtma", [
+        {name: "customer", label: "Qabul qiluvchi"}, {name: "parcel", label: "Jo‘natma nomi"},
+        {name: "weight", label: "Og‘irlik (kg)"}, ...addresses()
+      ], (data, values) => {
+        const weight = Number(values.weight);
+        if (!(weight >= 0.1 && weight <= 30)) throw Error("Og‘irlik 0,1–30 kg oralig‘ida bo‘lishi kerak.");
+        const id = data.orders.length + 1;
+        data.orders.push({...values, weight, id});
+        return code("BUY", id) + " buyurtmasi yaratildi.";
+      });
+    }
+    function editAddress(order) {
+      show("Buyurtma manzilini tahrirlash", addresses(order), (data, values) => {
+        const delivery = data.shipments.find(item => item.order === order.id);
+        if (delivery && delivery.status !== "assigned") throw Error("Manzilni yo‘lga chiqishdan oldin tahrirlash mumkin.");
+        Object.assign(data.orders.find(item => item.id === order.id), values);
+        return code("BUY", order.id) + " manzili yangilandi.";
+      });
+    }
+    function createCourier() {
+      show("Yangi kuryer", [{name: "name", label: "Kuryer ismi"}, {name: "area", label: "Xizmat hududi"}],
+        (data, values) => {
+          data.couriers.push({...values, id: data.couriers.length + 1, active: true});
+          return "Kuryer ro‘yxatga qo‘shildi.";
+        });
+    }
+    function toggleCourier(courier) {
+      try {
+        change(data => {
+          const current = data.couriers.find(item => item.id === courier.id);
+          if (current.active && data.shipments.some(item => item.courier === courier.id && transitions[item.status].length)) {
+            throw Error("Kuryerning bajarilayotgan jo‘natmalari bor.");
+          }
+          current.active = !current.active;
+          return current.name + " faolligi yangilandi.";
+        });
+      } catch (error) { announce(error.message, true); }
+    }
+    function createShipment(order) {
+      const orders = state.orders.filter(item => !state.shipments.some(s => s.order === item.id));
+      const couriers = state.couriers.filter(item => item.active);
+      if (!orders.length || !couriers.length) {
+        announce("Jo‘natma yaratish uchun yangi buyurtma va faol kuryer kerak.", true);
+        return;
+      }
+      show("Jo‘natma yaratish", [
+        {name: "order", label: "Buyurtma", value: order?.id,
+         options: orders.map(item => [item.id, code("BUY", item.id) + " · " + item.customer])},
+        {name: "courier", label: "Faol kuryer",
+         options: couriers.map(item => [item.id, item.name + " · " + item.area])}
+      ], (data, values) => {
+        const order = Number(values.order), courier = Number(values.courier);
+        if (data.shipments.some(item => item.order === order)) throw Error("Bu buyurtmaga jo‘natma allaqachon yaratilgan.");
+        if (!data.couriers.some(item => item.id === courier && item.active)) throw Error("Faol kuryerni tanlang.");
+        const id = data.shipments.length + 1;
+        data.shipments.push({id, order, courier, status: "assigned", events: [{status: "assigned", at: Date.now()}]});
+        return code("KUR", id) + " jo‘natmasi yaratildi.";
+      });
+    }
+    function track(shipment) {
+      const order = state.orders.find(item => item.id === shipment.order);
+      const courier = state.couriers.find(item => item.id === shipment.courier);
+      const info = element("div");
+      const timeline = element("ol");
+      info.append(detail(order.dropoff, "Kuryer · " + courier.name), element("p", "Yetkazish tarixi"), timeline);
+      for (const event of shipment.events) {
+        const row = element("li", labels[event.status]);
+        row.append(element("small", dateTime.format(event.at) + (event.note ? " · " + event.note : "")));
+        timeline.append(row);
+      }
+      const next = transitions[shipment.status];
+      const update = (data, values) => {
+        const current = data.shipments.find(item => item.id === shipment.id);
+        if (!transitions[current.status].includes(values.status)) throw Error("Jo‘natma holati o‘zgargan. Tarixni qayta oching.");
+        current.status = values.status;
+        current.events.push({status: values.status, at: Date.now(), note: values.note});
+        return code("KUR", shipment.id) + " holati yangilandi.";
+      };
+      show(code("KUR", shipment.id), next.length ? [
+        {name: "status", label: "Yangi holat", options: next.map(key => [key, labels[key]])},
+        {name: "note", label: "Sabab", limit: 200}
+      ] : [], next.length ? update : null, info);
+      if (!next.length) return;
+      const status = byId("field-status"), reason = byId("field-note");
+      const updateReason = () => {
+        reason.required = ["cancelled", "failed"].includes(status.value);
+        reason.disabled = reason.parentElement.hidden = !reason.required;
+      };
+      status.onchange = updateReason;
+      updateReason();
+    }
+    function rows() {
+      if (view === "couriers") return state.couriers.map(item => ({
+        status: item.active ? "active" : "inactive", keys: [item.name, item.area],
+        cells: [item.name, item.area],
+        actions: [button(item.active ? "Faollikni to‘xtatish" : "Faollashtirish", () => toggleCourier(item))]
+      }));
+      if (view === "shipments") return state.shipments.slice().reverse().map(item => {
+        const order = state.orders.find(o => o.id === item.order);
+        const courier = state.couriers.find(c => c.id === item.courier);
+        const id = code("KUR", item.id), buy = code("BUY", order.id);
+        return {status: item.status, keys: [id, buy, order.customer, order.dropoff, courier.name],
+          cells: [detail(id, order.dropoff, true), detail(buy, order.customer, true), courier.name],
+          actions: [button("Kuzatish", () => track(item))]};
+      });
+      return state.orders.slice().reverse().map(order => {
+        const shipment = state.shipments.find(item => item.order === order.id);
+        const id = code("BUY", order.id), status = shipment?.status || "new";
+        const actions = [];
+        if (["new", "assigned"].includes(status)) actions.push(button("Manzil", () => editAddress(order)));
+        actions.push(shipment ? button("Kuzatish", () => track(shipment)) : button("Kuryer biriktirish", () => createShipment(order)));
+        return {status, keys: [id, shipment ? code("KUR", shipment.id) : "", order.customer, order.parcel, order.pickup, order.dropoff],
+          cells: [detail(id, order.customer, true), detail(order.parcel, order.weight + " kg"),
+                  detail(order.dropoff, "Olib ketish · " + order.pickup)], actions};
+      });
+    }
+    function render() {
+      if (!state) return;
+      byId("order-count").textContent = state.orders.length;
+      byId("transit-count").textContent = state.shipments.filter(item => item.status === "in_transit").length;
+      byId("delivered-count").textContent = state.shipments.filter(item => item.status === "delivered").length;
+      byId("courier-count").textContent = state.couriers.filter(item => item.active).length;
+      const q = search.value.trim().toLowerCase();
+      const visible = rows().filter(row => (!filter.value || row.status === filter.value) &&
+        row.keys.some(key => key.toLowerCase().includes(q)));
+      document.querySelector("tbody").replaceChildren(...visible.map(row => displayRow(row.cells, row.status, row.actions)));
+      byId("result-count").textContent = visible.length + " ta yozuv";
+      byId("empty").hidden = visible.length > 0;
+    }
+    function selectView(key) {
+      view = key;
+      const [title, create, placeholder, columns] = views[key];
+      document.querySelectorAll("[data-view]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.view === key)));
+      byId("view-title").textContent = title;
+      byId("create").textContent = create;
+      search.placeholder = placeholder;
+      search.value = "";
+      const choices = key === "couriers" ? ["active", "inactive"] : Object.keys(transitions);
+      if (key === "orders") choices.unshift("new");
+      filter.replaceChildren(new Option("Barcha holatlar", ""), ...choices.map(item => new Option(labels[item], item)));
+      const header = element("tr");
+      for (const name of columns) header.append(element("th", name));
+      document.querySelector("thead").replaceChildren(header);
+      announce("");
+      render();
+    }
+    document.querySelectorAll("[data-view]").forEach(tab => tab.onclick = () => selectView(tab.dataset.view));
+    search.oninput = filter.onchange = render;
+    byId("create").onclick = () => ({orders: createOrder, couriers: createCourier, shipments: createShipment})[view]();
+    byId("close").onclick = () => editor.close();
+    byId("edit-form").onsubmit = event => {
+      event.preventDefault();
+      if (!submit) return;
+      const values = Object.fromEntries(new FormData(event.target));
+      try {
+        for (const key in values) {
+          values[key] = values[key].trim();
+          if (!values[key]) throw Error("Barcha majburiy maydonlarni to‘ldiring.");
+        }
+        change(data => submit(data, values));
+        editor.close();
+      } catch (error) {
+        const message = byId("error");
+        message.textContent = error.message;
+        message.hidden = false;
+      }
+    };
+    try {
+      state = load();
+      selectView("orders");
+      window.addEventListener("storage", event => {
+        if (event.key === storageKey) { state = load(); render(); }
+      });
+    } catch {
+      byId("create").disabled = true;
+      announce("Brauzer xotirasi ochilmadi. Sayt uchun mahalliy xotiraga ruxsat bering.", true);
+    }
+  </script>
+</body>
+</html>
