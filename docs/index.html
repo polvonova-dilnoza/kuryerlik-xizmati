@@ -85,24 +85,31 @@
     .quiet { min-height: 35px; color: #29456b; background: white; border: 1px solid #d5deeb; padding: 6px 11px; }
     .quiet:hover { background: #edf3ff; border-color: #b5c7eb; color: #1e4ebc; }
     .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 28px 0 24px; }
-    .metrics > div, .panel { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 3px 12px #1c376307; }
-    .metrics > div {
-      padding: 19px;
+    .metrics > button, .panel { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 3px 12px #1c376307; }
+    .metrics > button:hover { border-color: #9eb8ef; background: #fcfdff; }
+    .metrics > button[aria-pressed="true"] { border-color: #5d89ed; background: #f4f8ff; box-shadow: inset 0 0 0 1px #5d89ed; }
+    .metrics > button {
+      padding: 18px 19px;
+      color: var(--ink);
+      text-align: left;
+      min-width: 0;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 8px;
       align-items: center;
     }
-    .metrics dt { grid-column: 1 / -1; grid-row: 2; color: var(--muted); font-size: 14px; font-weight: 550; }
-    .metrics dd { grid-column: 1; grid-row: 1; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.04em; }
+    .metrics .caption { grid-column: 1 / -1; grid-row: 2; color: var(--muted); font-size: 14px; font-weight: 550; }
+    .metrics .value { grid-column: 1; font-variant-numeric: tabular-nums; grid-row: 1; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.04em; }
     .metrics .symbol { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #285bcb; background: #eaf1ff; }
     .metrics .transit { color: #a65900; background: #fff3dc; }
     .metrics .delivered { color: #087552; background: #ddf7ec; }
     .metrics .courier { color: #7047b6; background: #f1ebff; }
     .panel { overflow: hidden; }
     .panel-header { padding: 20px 22px; }
-    .panel-header p, .footnote { color: var(--muted); font-size: 14px; }
-    .panel-header p { margin-top: 2px; }
+    .panel-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    #result-count { color: var(--muted); font-size: 13px; padding: 3px 9px; border-radius: 20px; background: #f0f4fa; }
+    #reset { padding: 6px 8px; border: 0; color: var(--accent); background: transparent; font-size: 14px; font-weight: 600; border-radius: 7px; }
+    #reset:hover { background: #edf3ff; }
     .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
     label { display: grid; gap: 6px; font-size: 14px; color: #3c4f68; font-weight: 600; }
     input, select {
@@ -120,11 +127,13 @@
     input::placeholder { color: #687a93; }
     input:focus, select:focus { border-color: var(--accent); outline: 3px solid #2758cf1c; outline-offset: 0; }
     .search-field { position: relative; }
+    .filters label { min-width: 0; }
     .search-field::before, .search-field::after { content: ""; position: absolute; pointer-events: none; }
     .search-field::before { width: 10px; height: 10px; bottom: 16px; left: 14px; border: 2px solid #75869e; border-radius: 50%; }
     .search-field::after { width: 7px; height: 2px; bottom: 13px; left: 24px; transform: rotate(45deg); background: #75869e; }
     #search { width: min(300px, 70vw); padding-left: 38px; }
     #filter { width: 178px; }
+    #filter.active { border-color: #8bb0ff; color: #214caa; background: #f6f9ff; }
     .table-wrap { overflow: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th, td { padding: 16px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
@@ -136,6 +145,9 @@
     tbody tr:hover { background: #f9fbff; }
     small { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; font-weight: 400; }
     td button { margin: 2px 0 2px 5px; font-size: 13px; }
+    td button.action { color: #204fbb; background: #eef4ff; border-color: #d6e4ff; }
+    td button.action:hover { background: #dce9ff; border-color: #adcbff; }
+    button:disabled { opacity: .6; cursor: default; }
     code { font: 650 14px/1.35 "Segoe UI", system-ui, sans-serif; white-space: nowrap; color: #244caa; }
     .badge {
       display: inline-flex;
@@ -154,9 +166,7 @@
     .assigned { color: #2454bf; background: #e9f1ff; }
     .delivered, .active { color: #087355; background: #e0f6ee; }
     .failed, .cancelled { color: #a23636; background: #fceaea; }
-    .empty, .footnote { padding: 18px 22px; }
-    .empty { text-align: center; color: var(--muted); }
-    .footnote { padding-inline: 2px; font-size: 13px; }
+    .empty { padding: 44px 22px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); }
     #notice, #error { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; color: #0b6347; background: #e0f6ee; }
     #notice.error, #error { color: #933535; background: #fceaea; }
     dialog {
@@ -174,13 +184,17 @@
     #fields { display: grid; gap: 14px; margin-top: 18px; }
     #save { margin: 22px 0 0 auto; display: block; min-width: 120px; }
     #error { margin: 14px 0 0; }
-    ol { padding-left: 20px; margin: 0; }
-    li { margin: 6px 0; }
+    #fields p { font-weight: 600; margin: 20px 0 12px; }
+    #fields ol { list-style: none; padding: 0 0 0 6px; margin: 0; }
+    #fields li { position: relative; padding: 0 0 16px 20px; border-left: 2px solid #dfe8f7; font-weight: 600; }
+    #fields li::before { content: ""; position: absolute; top: 5px; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: #91a6c6; }
+    #fields li:last-child { padding-bottom: 0; border-color: transparent; }
+    #fields li:last-child::before { background: var(--accent); }
     @media (max-width: 1170px) {
       body { grid-template-columns: 198px minmax(0, 1fr); }
       aside { padding-inline: 10px; }
       .metrics { gap: 12px; }
-      .metrics > div { padding: 16px; }
+      .metrics > button { padding: 16px; }
       th, td { padding-inline: 10px; }
       td:last-child button { display: block; margin-left: auto; }
     }
@@ -201,9 +215,9 @@
       nav button { flex: 1; justify-content: center; padding: 10px 4px; font-size: 14px; gap: 7px; }
       main { padding: 20px 14px; }
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
-      .metrics > div { padding: 13px; gap: 6px; }
-      .metrics dt { font-size: 13px; }
-      .metrics dd { font-size: 27px; }
+      .metrics > button { padding: 13px; gap: 6px; }
+      .metrics .caption { font-size: 13px; }
+      .metrics .value { font-size: 27px; }
       .metrics .symbol { width: 34px; height: 34px; border-radius: 10px; }
       .panel-header { padding: 16px; gap: 12px; }
       .filters { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
@@ -231,7 +245,13 @@
     @media (max-width: 540px) {
       h1 { font-size: 23px; }
       #create { width: 100%; }
-      .filters { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; gap: 8px; }
+      .panel-heading { gap: 6px; }
+      .panel-heading h2 { font-size: 19px; }
+      .panel-heading #reset { margin-left: auto; }
+      td:not(:last-child)::before { flex: 0 0 35%; }
+      td:last-child button { white-space: normal; }
+      td:last-child button.action { flex: 1.6; }
       nav .icon { display: none; }
     }
   </style>
@@ -251,29 +271,40 @@
       <h1>Kuryerlik xizmatini boshqarish tizimi</h1>
       <button class="primary" id="create">Buyurtma qo‘shish</button>
     </header>
-    <dl class="metrics" aria-label="Jami ko‘rsatkichlar">
-      <div><dt>Buyurtmalar</dt><dd id="order-count"></dd>
-        <span class="symbol order" aria-hidden="true"><span class="icon list"></span></span></div>
-      <div><dt>Yo‘ldagi jo‘natmalar</dt><dd id="transit-count"></dd>
-        <span class="symbol transit" aria-hidden="true"><span class="icon route"></span></span></div>
-      <div><dt>Yetkazilgan jo‘natmalar</dt><dd id="delivered-count"></dd>
-        <span class="symbol delivered" aria-hidden="true"><span class="icon check"></span></span></div>
-      <div><dt>Faol kuryerlar</dt><dd id="courier-count"></dd>
-        <span class="symbol courier" aria-hidden="true"><span class="icon person"></span></span></div>
-    </dl>
+    <div class="metrics" role="group" aria-label="Tezkor filtrlar">
+      <button type="button" data-section="orders" data-status="" aria-pressed="true">
+        <span class="caption">Buyurtmalar</span><span class="value" id="order-count"></span>
+        <span class="symbol order" aria-hidden="true"><span class="icon list"></span></span>
+      </button>
+      <button type="button" data-section="shipments" data-status="in_transit" aria-pressed="false">
+        <span class="caption">Yo‘ldagi jo‘natmalar</span><span class="value" id="transit-count"></span>
+        <span class="symbol transit" aria-hidden="true"><span class="icon route"></span></span>
+      </button>
+      <button type="button" data-section="shipments" data-status="delivered" aria-pressed="false">
+        <span class="caption">Yetkazilgan jo‘natmalar</span><span class="value" id="delivered-count"></span>
+        <span class="symbol delivered" aria-hidden="true"><span class="icon check"></span></span>
+      </button>
+      <button type="button" data-section="couriers" data-status="active" aria-pressed="false">
+        <span class="caption">Faol kuryerlar</span><span class="value" id="courier-count"></span>
+        <span class="symbol courier" aria-hidden="true"><span class="icon person"></span></span>
+      </button>
+    </div>
     <p id="notice" role="status" hidden></p>
     <section class="panel" aria-labelledby="view-title">
       <div class="panel-header">
-        <div><h2 id="view-title">Buyurtmalar</h2><p id="result-count"></p></div>
+        <div class="panel-heading">
+          <h2 id="view-title">Buyurtmalar</h2>
+          <span id="result-count" role="status"></span>
+          <button type="button" id="reset" aria-label="Qidiruv va filtrni tozalash" hidden>Tozalash</button>
+        </div>
         <div class="filters">
           <label class="search-field">Qidiruv<input type="search" id="search"></label>
           <label>Holat<select id="filter"></select></label>
         </div>
       </div>
       <div class="table-wrap"><table><thead></thead><tbody></tbody></table></div>
-      <p class="empty" id="empty" hidden>Qidiruv bo‘yicha yozuv topilmadi.</p>
+      <p class="empty" id="empty" hidden></p>
     </section>
-    <p class="footnote">Laboratoriya demosi. Sinov ma’lumotlari shu brauzerda saqlanadi.</p>
     <noscript>Ilovani ishlatish uchun JavaScript’ni yoqing.</noscript>
   </main>
   <dialog id="editor" aria-labelledby="editor-title">
@@ -291,6 +322,7 @@
     const fields = byId("fields");
     const search = byId("search");
     const filter = byId("filter");
+    const metrics = document.querySelectorAll(".metrics button");
     const storageKey = "kuryerlik-xizmati.polvonova-dilnoza.v1";
     const labels = {
       new: "Yangi", assigned: "Biriktirilgan", in_transit: "Yo‘lda", delivered: "Yetkazildi",
@@ -371,6 +403,7 @@
     function displayRow(values, status, actions) {
       const row = element("tr");
       const columns = views[view][3];
+      if (view !== "couriers") actions.at(-1).classList.add("action");
       for (const cell of [...values, element("span", labels[status], "badge " + status), actions]) {
         const td = element("td");
         td.dataset.label = columns[row.cells.length];
@@ -402,6 +435,7 @@
         fields.append(label);
       }
       editor.showModal();
+      fields.querySelector("input, select")?.focus();
     }
     function addresses(order = {}) {
       return [
@@ -533,13 +567,23 @@
       byId("delivered-count").textContent = state.shipments.filter(item => item.status === "delivered").length;
       byId("courier-count").textContent = state.couriers.filter(item => item.active).length;
       const q = search.value.trim().toLowerCase();
-      const visible = rows().filter(row => (!filter.value || row.status === filter.value) &&
+      const entries = rows();
+      const visible = entries.filter(row => (!filter.value || row.status === filter.value) &&
         row.keys.some(key => key.toLowerCase().includes(q)));
       document.querySelector("tbody").replaceChildren(...visible.map(row => displayRow(row.cells, row.status, row.actions)));
-      byId("result-count").textContent = visible.length + " ta yozuv";
+      const filtered = Boolean(search.value || filter.value);
+      byId("reset").hidden = !filtered;
+      filter.classList.toggle("active", Boolean(filter.value));
+      byId("result-count").textContent = filtered ? visible.length + " / " + entries.length : visible.length + " ta";
+      document.querySelector(".table-wrap").hidden = !visible.length;
       byId("empty").hidden = visible.length > 0;
+      byId("empty").textContent = filtered ? "Mos yozuv topilmadi." : "Hozircha yozuvlar yo‘q.";
+      for (const metric of metrics) {
+        const selected = !q && metric.dataset.section === view && metric.dataset.status === filter.value;
+        metric.setAttribute("aria-pressed", String(selected));
+      }
     }
-    function selectView(key) {
+    function selectView(key, status = "") {
       view = key;
       const [title, create, placeholder, columns] = views[key];
       document.querySelectorAll("[data-view]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.view === key)));
@@ -550,13 +594,26 @@
       const choices = key === "couriers" ? ["active", "inactive"] : Object.keys(transitions);
       if (key === "orders") choices.unshift("new");
       filter.replaceChildren(new Option("Barcha holatlar", ""), ...choices.map(item => new Option(labels[item], item)));
+      filter.value = status;
       const header = element("tr");
-      for (const name of columns) header.append(element("th", name));
+      for (const name of columns) {
+        const th = element("th", name);
+        th.scope = "col";
+        header.append(th);
+      }
       document.querySelector("thead").replaceChildren(header);
       announce("");
       render();
     }
     document.querySelectorAll("[data-view]").forEach(tab => tab.onclick = () => selectView(tab.dataset.view));
+    for (const metric of metrics) {
+      metric.onclick = () => selectView(metric.dataset.section, metric.dataset.status);
+    }
+    byId("reset").onclick = () => {
+      search.value = filter.value = "";
+      render();
+      search.focus();
+    };
     search.oninput = filter.onchange = render;
     byId("create").onclick = () => ({orders: createOrder, couriers: createCourier, shipments: createShipment})[view]();
     byId("close").onclick = () => editor.close();
