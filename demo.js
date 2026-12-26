@@ -5,6 +5,7 @@ const form = byId("editor-form");
 const notice = byId("notice");
 const search = byId("search");
 const filter = byId("filter");
+const metrics = document.querySelectorAll(".metrics button");
 const newEntry = byId("new-entry");
 const dateTime = new Intl.DateTimeFormat("uz-Latn-UZ", { dateStyle: "short", timeStyle: "short" });
 const kilos = new Intl.NumberFormat("uz-Latn-UZ", { maximumFractionDigits: 3 });
@@ -59,6 +60,7 @@ function detailed(title, subtitle, asCode = false) {
 }
 
 function actions(...buttons) {
+  if (view !== "couriers") buttons.at(-1).classList.add("action");
   const content = node("div");
   content.append(...buttons);
   return content;
@@ -68,6 +70,7 @@ function row(...cells) {
   const tr = node("tr");
   cells.forEach((value, i) => {
     const td = node("td", null, i === cells.length - 1 ? "actions" : "");
+    td.dataset.label = views[view].columns[i];
     if (value instanceof Node) td.append(value);
     else td.textContent = value;
     tr.append(td);
@@ -130,6 +133,7 @@ function openEditor(title, inputs, handler, info) {
     fields.append(label);
   }
   editor.showModal();
+  fields.querySelector("input, select")?.focus();
 }
 
 function createOrder() {
@@ -298,16 +302,26 @@ const creators = { orders: createOrder, shipments: () => createShipment(), couri
 function renderRows() {
   if (!state) return;
   const query = search.value.trim().toLocaleLowerCase("uz");
-  const entries = records[view]().filter(entry => (
+  const entries = records[view]();
+  const visible = entries.filter(entry => (
     (!filter.value || entry.status === filter.value) &&
     entry.keywords.some(value => String(value || "").toLocaleLowerCase("uz").includes(query))
   ));
-  byId("result-count").textContent = entries.length + " ta yozuv";
-  document.querySelector("#records tbody").replaceChildren(...entries.map(entry => entry.render()));
-  byId("empty").hidden = entries.length > 0;
+  document.querySelector("#records tbody").replaceChildren(...visible.map(entry => entry.render()));
+  const filtered = Boolean(search.value || filter.value);
+  byId("reset").hidden = !filtered;
+  filter.classList.toggle("active", Boolean(filter.value));
+  byId("result-count").textContent = filtered ? visible.length + " / " + entries.length : visible.length + " ta";
+  document.querySelector(".table-wrap").hidden = !visible.length;
+  byId("empty").hidden = visible.length > 0;
+  byId("empty").textContent = filtered ? "Mos yozuv topilmadi." : "Hozircha yozuvlar yo‘q.";
+  for (const metric of metrics) {
+    const selected = !query && metric.dataset.section === view && metric.dataset.status === filter.value;
+    metric.setAttribute("aria-pressed", String(selected));
+  }
 }
 
-function selectView(key) {
+function selectView(key, status = "") {
   view = key;
   const config = views[view];
   document.querySelectorAll("[data-view]").forEach(tab => {
@@ -324,6 +338,7 @@ function selectView(key) {
       if (view !== "shipments" || value !== "new") filter.add(new Option(label, value));
     }
   }
+  filter.value = status;
   const header = node("tr");
   for (const label of config.columns) {
     const th = node("th", label);
@@ -344,6 +359,14 @@ async function refresh() {
 }
 
 document.querySelectorAll("[data-view]").forEach(tab => tab.addEventListener("click", () => selectView(tab.dataset.view)));
+for (const metric of metrics) {
+  metric.addEventListener("click", () => selectView(metric.dataset.section, metric.dataset.status));
+}
+byId("reset").addEventListener("click", () => {
+  search.value = filter.value = "";
+  renderRows();
+  search.focus();
+});
 search.addEventListener("input", renderRows);
 filter.addEventListener("change", renderRows);
 newEntry.addEventListener("click", () => creators[view]());
